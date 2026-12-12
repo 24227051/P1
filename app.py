@@ -1,9 +1,7 @@
 import os
-import requests
-import ssl
-import urllib.request
-import json
-from flask import Flask, current_app, jsonify, render_template_string, request
+import httpx
+from flask import Flask, jsonify, render_template_string, request
+from ollama import Client, ResponseError
 
 HTML_INDEX = """
 <!DOCTYPE html>
@@ -76,28 +74,32 @@ Mensagem: "Olá, tudo bem? Gostaria de tirar uma dúvida."
 Classificação: ATENDIMENTO"""
 
 
-
-def gerar_resumo(texto_usuario: str, ollama_url: str, modelo: str, verify_ssl: bool = False) -> tuple[str, str]:
-    """Monta o prompt e realiza a chamada HTTP para a API do Ollama."""
+def gerar_resumo(texto_usuario: str, ollama_url: str, modelo: str, verify_ssl: bool = False) -> tuple[list[dict], str]:
+    """Monta as mensagens e realiza a chamada usando ollama.chat."""
     if not ollama_url:
         raise ValueError("A variável de ambiente OLLAMA_URL não está configurada.")
 
-    prompt = f"{PROMPT_SISTEMA}\n\nTexto do usuário:\n{texto_usuario}"
-    payload = {"model": modelo, "think": False, "prompt": prompt, "stream": False}
-    headers = {"Content-Type": "application/json"}
-
-    resposta = requests.post(
-        ollama_url,
-        json=payload,
-        headers=headers,
+    # Instancia o cliente apontando para a URL base e configurando SSL/Timeout (via httpx)
+    client = Client(
+        host=ollama_url,
         verify=verify_ssl,
-        timeout=(5, 600),
+        timeout=httpx.Timeout(600.0, connect=5.0),
     )
-    resposta.raise_for_status()
 
-    dados_retorno = resposta.json()
-    resultado = dados_retorno.get("response", "Sem resposta da LLM.")
-    return prompt, resultado
+    mensagens = [
+        {"role": "system", "content": PROMPT_SISTEMA},
+        {"role": "user", "content": texto_usuario},
+    ]
+
+    resposta = client.chat(
+        model=modelo,
+        messages=mensagens,
+        think=False,
+        stream=False,
+    )
+
+    resultado = resposta.get("message", {}).get("content", "Sem resposta da LLM.")
+    return mensagens, resultado
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -107,11 +109,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     ollama_url = os.getenv("OLLAMA_URL")
 
     app.config.from_mapping(
-        OLLAMA_URL=(
-            f"{ollama_url.rstrip('/')}/api/generate"
-            if ollama_url
-            else None
-        ),
+        # O Client do Ollama já adiciona /api/chat automaticamente, então usamos apenas a URL base
+        OLLAMA_URL=ollama_url.rstrip("/") if ollama_url else None,
         MODELO=os.getenv("MODELO"),
         MAX_INPUT_CHARS=1_000,
         VERIFY_SSL=False,
@@ -136,29 +135,32 @@ def create_app(test_config: dict | None = None) -> Flask:
             return jsonify({"erro": f"O texto excede o limite de {max_chars} caracteres"}), 413
 
         try:
-            prompt, resultado = gerar_resumo(
+            mensagens, resultado = gerar_resumo(
                 texto_usuario=user_input,
                 ollama_url=app.config["OLLAMA_URL"],
                 modelo=app.config["MODELO"],
                 verify_ssl=app.config["VERIFY_SSL"],
             )
-            return render_template_string(HTML_RESULTADO, prompt=prompt, user_input=user_input, resposta=resultado)
+            return render_template_string(HTML_RESULTADO, prompt=mensagens, user_input=user_input, resposta=resultado)
 
-        except requests.exceptions.SSLError as ssl_err:
-            return (
-                jsonify(
-                    {
-                        "erro": "Falha na verificação do certificado SSL da LLM.",
-                        "detalhes": str(ssl_err),
-                        "ajuda": "Verifique os certificados CA ou a data/hora do servidor conforme o FAQ do manual.",
-                    }
-                ),
-                500,
-            )
-        except requests.exceptions.Timeout:
+        except httpx.TimeoutException:
             return jsonify({"erro": "Timeout ao conectar ou aguardar a LLM"}), 504
-        except requests.exceptions.ConnectionError as err:
+        except httpx.ConnectError as err:
+            # Erros de SSL ou conexão recusada no httpx caem aqui
+            if "SSL" in str(err).upper():
+                return (
+                    jsonify(
+                        {
+                            "erro": "Falha na verificação do certificado SSL da LLM.",
+                            "detalhes": str(err),
+                            "ajuda": "Verifique os certificados CA ou a data/hora do servidor conforme o FAQ do manual.",
+                        }
+                    ),
+                    500,
+                )
             return jsonify({"erro": "LLM inacessível", "detalhes": str(err)}), 502
+        except ResponseError as resp_err:
+            return jsonify({"erro": "Erro retornado pela API do Ollama", "detalhes": resp_err.error}), resp_err.status_code
         except Exception as e:
             return jsonify({"erro": "Erro ao conectar na LLM interna", "detalhes": str(e)}), 500
 
