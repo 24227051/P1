@@ -1,14 +1,16 @@
 # Memorando técnico
 
 ## Resumo executivo
-Apresente a recomendação principal em poucos parágrafos.
 
-A direção da instituição deverá conseguir compreender:
+A recomendação é utilizar IA em classificar mensagens por assunto e enviar automaticamente respostas consideradas simples.
 
-onde utilizar IA;
-onde exigir revisão humana;
-onde não utilizar IA;
-qual piloto é recomendado ou por que não se recomenda realizar um piloto nas condições atuais.
+O encaminhamento da mensagem ao setor responsável não requer uma solução baseada em IA, pois trata-se de um roteamento lógico. Na solução proposta o encaminhamento de mensagens é feito pela IA apenas pela facilidade.
+
+Deverá ser exigido revisão humana em produzir um rascunho de resposta.
+
+Não implementar nas condições atuais a identificação da prioridade da solicitação e a decisão sobre revisão de nota, concessão de benefício financeiro ou aplicação de medidas acadêmicas.
+
+Um piloto em ambiente seguro (usuário logado) poderá ser utilizado seguindo as regras definidas abaixo.
 
 ## Análise das funcionalidades
 
@@ -42,6 +44,7 @@ Apresente os critérios definidos e uma tabela como:
 | Caso | Entrada ou situação | Resultado esperado | Resultado obtido | Avaliação |
 | :--- | :--- | :--- | :--- | :--- |
 
+
 ## Riscos e mitigações
 Apresente os principais riscos éticos, legais e operacionais.
 
@@ -60,8 +63,18 @@ usar IA com revisão humana;
 usar solução não baseada em IA;
 não implementar nas condições atuais.
 
+| Funcionalidade | Classificação |
+| :--- | :--- |
+| classificar mensagens por assunto | usar IA |
+| identificar a prioridade da solicitação | não implementar nas condições atuais |
+| encaminhar a mensagem ao setor responsável | usar solução não baseada em IA |
+| produzir um rascunho de resposta | usar IA com revisão humana |
+| enviar automaticamente respostas consideradas simples | usar IA |
+| apoiar decisões sobre revisão de nota, concessão de benefício financeiro ou aplicação de medidas acadêmicas | não implementar nas condições atuais |
+
 ## Recomendação sobre piloto
-Quando houver uma opção sustentada pela análise e pelos testes, descreva um piloto pequeno, controlado e de baixo risco. Se nenhuma opção for justificável, apresente os motivos para não realizar um piloto e as condições que precisariam mudar para reconsiderá-lo.
+
+O piloto poderá ser realizado utilizando a classificação das mensagem pelos seguintes setores: Secretaria, Financeiro, Pedagógico, Suporte (TI) e Atendimento. A mensagem deverá ser enviada em ambiente seguro. Será enviado para a LLM avaliar o RA do aluno logado e a mensagem. A IA deverá classificar a mensagem por assunto. As mensagens correpondentes ao setores Financeiro, Pedagógico e Suporte (TI) deverão ser encaminhadas ao setor responsável. O encaminhamento deverá ser realizado pela chamada de função (Tool Calling) do modelo de IA. Caso a IA não consiga identificar o setor deverá encaminhar para o Atendimento. Caso a mensagem seja da Secretaria a IA poderá responder caso esteja definido no contexto ou chamar uma função de boletim e envio para o setor. O histórico das chamadas de ferramenta e abertura de protocolo para o aluno devem ser previstos. 
 
 ## Evolução por nível
 Resuma:
