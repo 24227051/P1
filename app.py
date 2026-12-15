@@ -2,7 +2,7 @@ import os
 import json
 import httpx
 from flask import Flask, jsonify, render_template_string, request
-from ollama import Client, ResponseError
+from ollama import Client, Message, ResponseError
 
 HTML_INDEX = """
 <!DOCTYPE html>
@@ -15,8 +15,7 @@ HTML_INDEX = """
     <h2>Central de Atendimento ao Aluno</h2>
     <form action="/perguntar" method="POST" style="margin-bottom: 20px;">
         <label for="ra"><strong>RA do Aluno:</strong></label><br>
-        <input type="text" id="ra" name="ra" maxlength="20" placeholder="Ex: 123456" required style="padding: 8px; width: 200px; margin-bottom: 15px;"><br>
-
+        <label for="ra_aluno">{{ ra }}</label><br><br>
         <label for="texto_resumo"><strong>Mensagem (limite 1000 caracteres):</strong></label><br>
         <textarea id="texto_resumo" name="texto_resumo" rows="5" cols="60" maxlength="1000" placeholder="Digite sua dúvida ou solicitação aqui..." required style="padding: 8px;"></textarea><br><br>
         
@@ -166,7 +165,7 @@ def processar_atendimento(
 
     conteudo_usuario = f"RA do Aluno: {ra}\nMensagem do Aluno: {texto_usuario}"
 
-    mensagens = [
+    mensagens: list[dict[str, str] | Message] = [
         {"role": "system", "content": PROMPT_SISTEMA},
         {"role": "user", "content": conteudo_usuario},
     ]
@@ -240,12 +239,12 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.route("/", methods=["GET"])
     def pagina_inicial():
-        return render_template_string(HTML_INDEX)
+        return render_template_string(HTML_INDEX, ra=os.getenv("RA_ALUNO"),)
 
     @app.route("/perguntar", methods=["POST"])
     def perguntar_llm():
         max_chars = app.config["MAX_INPUT_CHARS"]
-        ra = (request.form.get("ra") or "").strip()
+        ra = (os.getenv("RA_ALUNO") or "").strip()
         user_input = (request.form.get("texto_resumo") or "").strip()
 
         if not ra:
