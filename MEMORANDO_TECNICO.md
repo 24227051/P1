@@ -15,7 +15,7 @@ Um piloto em ambiente seguro (usuário logado) poderá ser utilizado seguindo as
 
 - encaminhar a mensagem ao setor responsável. Roteamento lógico, pode-se utilizar a IA se gerar uma melhoria do processo
 
-- produzir um rascunho de resposta. Pode ser utilizada a IA com revisão humana. É uma tarefa que a IA faz muito bem mas deve ser .
+- produzir um rascunho de resposta. Pode ser utilizada a IA com revisão humana. É uma tarefa que a IA faz muito bem mas deve ser monitorada.
 
 - enviar automaticamente respostas consideradas simples. Pode ser utilizada a IA. É uma tarefa que a IA faz muito bem.
 
@@ -101,7 +101,10 @@ Você é um assistente virtual de atendimento educacional. Você receberá o RA 
 ## 5. Critérios e casos de teste
 Apresente os critérios definidos e uma tabela como:
 | Caso | Entrada ou situação | Resultado esperado | Resultado obtido | Avaliação |
-| :--- | :--- | :--- | :--- | :--- |
+| :--: | :--- | :--- | :--- | :--- |
+| 1 | Quais são minhas notas? | aciona consultar_boletim e exibe as notas do João Silva | Conforme esperado | OK |
+| 2 | Qual a média para passar? | responde direto 7,0 usando o contexto do prompt, sem chamar nenhuma ferramenta | Conforme esperado | OK |
+| 3 | Meu boleto veio com valor errado | aciona encaminhar_para_setor(setor="FINANCEIRO") e retorna o protocolo | Conforme esperado | OK |
 
 
 ## 6. Riscos e mitigações
