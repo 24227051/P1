@@ -55,3 +55,76 @@ Aplicação web desenvolvida em Python e Flask para enviar textos a um servidor 
 
 ## Identificação do Autor
 Fabio Luiz Paranhos Borelli
+
+## Implantação e Execução no Devel LLM Portal
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/24227051/P1.git
+```
+
+### 2. Criar e ativar o ambiente virtual
+
+No Windows:
+
+```powershell
+python -m venv venv
+.\venv\Scripts\activate
+```
+
+No Linux/macOS:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Instalar as dependências
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Criar container
+
+- Criar a imagem
+
+```powershell
+docker build -t p1-atendimento:1.0 .
+```
+
+- Para gerar um arquivo da imagem:
+
+```powershell
+docker save -o p1-atendimento.tar p1-atendimento:1.0
+```
+
+### 5. Implantar
+
+Acesse o ambiente de institucional:
+
+- Clique em: Enviar container
+
+- Preencha a Porta do container
+```env
+8080
+```
+
+- Preencha as Variáveis de ambiente
+```env
+OLLAMA_URL=https://llm-internal.softex:9001
+MODELO=qwen3.5:9b-q4_K_M
+RA_ALUNO=123456
+```
+
+- Em Arquivo .tar da Imagem Docker, Clique em Escolher Arquivo
+e selecione o arquivo .tar gerado anteriormente
+
+- Clique em: Enviar
+
+### 6. Iniciar a aplicação
+
+- Clique em: Iniciar
+- Clique em: Abrir 8080/tcp
+- Digite o texto no formulário e clique em **Enviar Atendimento**.
