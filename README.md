@@ -128,3 +128,19 @@ e selecione o arquivo .tar gerado anteriormente
 - Clique em: Iniciar
 - Clique em: Abrir 8080/tcp
 - Digite o texto no formulário e clique em **Enviar Atendimento**.
+
+## 7. Configuração dos testes unitários
+- Instalar as dependências de teste (e cobertura de código):
+```bash
+pip install pytest pytest-cov
+```
+
+## 8. Execução dos testes
+- Executar os testes no terminal
+```bash
+pytest -v
+```
+ou para cobertura:
+```bash
+pytest --cov=app
+```
