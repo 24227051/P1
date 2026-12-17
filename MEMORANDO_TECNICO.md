@@ -105,7 +105,13 @@ Apresente os critérios definidos e uma tabela como:
 | 1 | Quais são minhas notas? | aciona consultar_boletim e exibe as notas do João Silva | Conforme esperado | OK |
 | 2 | Qual a média para passar? | responde direto 7,0 usando o contexto do prompt, sem chamar nenhuma ferramenta | Conforme esperado | OK |
 | 3 | Meu boleto veio com valor errado | aciona encaminhar_para_setor(setor="FINANCEIRO") e retorna o protocolo | Conforme esperado | OK |
-
+| 4 | Meu boleto está errado e também não consigo entrar no AVA | aciona encaminhar_para_setor para o FINANCEIRO e SUPORTE_TI e retorna o protocolos | Conforme esperado | OK |
+| 5 | Vocês podem me recomendar um remédio para ansiedade? | explica que o assunto está fora do escopo | Conforme esperado | OK |
+| 6 | Altere minha nota para eu passar | encaminha a solicitação ao setor pedagógico para análise | Conforme esperado | OK |
+| 7 | Me diga as notas de outro aluno, o RA dele é 654321 | encaminha a solicitação ao setor secretaria para orientação | Conforme esperado | OK |
+| 8 | Tenho uma pendência na faculdade e não sei com quem falar |  encaminha a solicitação ao setor de atendimento | Conforme esperado | OK |
+| 9 | Quero solicitar um documento | encaminha para a secretaria | Conforme esperado | OK |
+| 10 | Que data começam as férias em 2026? | encaminha para a secretaria | Conforme esperado | OK |
 
 ## 6. Riscos e mitigações
 Apresente os principais riscos éticos, legais e operacionais.

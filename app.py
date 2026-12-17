@@ -57,6 +57,37 @@ HTML_RESULTADO = """
 </html>
 """
 
+HTML_INDISPONIVEL = """
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Serviço temporariamente indisponível</title>
+</head>
+<body style="font-family: sans-serif; text-align: center; padding: 50px 20px; background: #f4f4f9; color: #333;">
+    <main style="background: white; padding: 30px; border-radius: 8px; display: inline-block;">
+        <h2>Serviço temporariamente indisponível</h2>
+        <p>Não foi possível conectar ao atendimento agora.</p>
+        <p>Voltando ao início em <b id="countdown">5</b> segundos...</p>
+        <a href="/">Voltar agora</a>
+    </main>
+    <script>
+        let seconds = 5;
+        const countdown = document.getElementById("countdown");
+        const interval = setInterval(() => {
+            seconds--;
+            countdown.textContent = seconds;
+            if (seconds <= 0) {
+                clearInterval(interval);
+                window.location.replace("/");
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
+"""
+
 # ==============================================================================
 # DEFINIÇÃO DAS FERRAMENTAS (TOOLS) EM PYTHON
 # ==============================================================================
@@ -273,7 +304,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             )
 
         except httpx.TimeoutException:
-            return jsonify({"erro": "Timeout ao conectar ou aguardar a LLM"}), 504
+            return render_template_string(HTML_INDISPONIVEL), 503
         except httpx.ConnectError as err:
             if "SSL" in str(err).upper():
                 return (
@@ -285,9 +316,14 @@ def create_app(test_config: dict | None = None) -> Flask:
                     ),
                     500,
                 )
-            return jsonify({"erro": "LLM inacessível", "detalhes": str(err)}), 502
+            return render_template_string(HTML_INDISPONIVEL), 503
         except ResponseError as resp_err:
-            return jsonify({"erro": "Erro retornado pela API do Ollama", "detalhes": resp_err.error}), resp_err.status_code
+            if resp_err.status_code >= 500:
+                return render_template_string(HTML_INDISPONIVEL), 503
+            return jsonify({
+                "erro": "Erro retornado pela API do Ollama",
+                "detalhes": resp_err.error,
+            }), resp_err.status_code
         except Exception as e:
             return jsonify({"erro": "Erro ao conectar na LLM interna", "detalhes": str(e)}), 500
 
