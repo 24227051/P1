@@ -52,7 +52,7 @@ Aplicação web desenvolvida em Python e Flask para enviar textos a um servidor 
 [Ver Memorando Técnico](./MEMORANDO_TECNICO.md)
 
 ## Link para o Vídeo
-[Assista ao vídeo de demonstração](https://youtube.com)
+[Assista ao vídeo de demonstração](https://youtu.be/2MDTG66dEkY)
 
 ## Identificação do Autor
 Fabio Luiz Paranhos Borelli
