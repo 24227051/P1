@@ -6,6 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app.py .
+COPY mascarador_lgpd.py .
 
 # REQUISITO: Declarar a porta TCP única para detecção do portal
 EXPOSE 8080

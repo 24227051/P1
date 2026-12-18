@@ -3,6 +3,7 @@ import json
 import httpx
 from flask import Flask, jsonify, render_template_string, request
 from ollama import Client, Message, ResponseError
+from mascarador_lgpd import MascaradorLGPD
 
 HTML_INDEX = """
 <!DOCTYPE html>
@@ -36,6 +37,7 @@ HTML_RESULTADO = """
     <h2>Resultado da Triagem / Atendimento</h2>
     <p><strong>RA informado:</strong> {{ ra }}</p>
     <p><strong>Mensagem enviada:</strong> {{ user_input }}</p>
+    <p><strong>Mensagem sanitizada:</strong> {{ texto_sanitizado }}</p>
 
     {% if acoes_executadas %}
     <div style="background-color: #eef; padding: 10px; border-left: 4px solid #3366cc; margin: 15px 0;">
@@ -188,13 +190,21 @@ def processar_atendimento(
     if not ollama_url:
         raise ValueError("A variável de ambiente OLLAMA_URL não está configurada.")
 
+    # Sanitização LGPD antes de enviar ao modelo
+    mascarador = MascaradorLGPD()
+    texto_sanitizado, _ = mascarador.mascarar(texto_usuario)
+
     client = Client(
         host=ollama_url,
         verify=verify_ssl,
         timeout=httpx.Timeout(600.0, connect=5.0),
     )
 
-    conteudo_usuario = f"RA do Aluno: {ra}\nMensagem do Aluno: {texto_usuario}"
+    # Delimitação clara para mitigar Prompt Injection
+    conteudo_usuario = (
+        f"RA Autenticado: {ra}\n"
+        f"<mensagem_aluno>\n{texto_sanitizado}\n</mensagem_aluno>"
+    )
 
     mensagens: list[dict[str, str] | Message] = [
         {"role": "system", "content": PROMPT_SISTEMA},
@@ -211,6 +221,7 @@ def processar_atendimento(
         tools=ferramentas,
         think=False,
         stream=False,
+        options={"temperature": 0.1}, # Reduz criatividade/alucinação na escolha de tools
     )
 
     # Loop para suportar múltiplas chamadas de ferramentas em sequência
@@ -246,10 +257,11 @@ def processar_atendimento(
             tools=ferramentas,
             think=False,
             stream=False,
+            options={"temperature": 0.1},
         )
 
     texto_final = resposta.message.content
-    return texto_final or "Sem resposta da LLM.", acoes_executadas
+    return texto_final or "Sem resposta da LLM.", texto_sanitizado, acoes_executadas
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -288,7 +300,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             return jsonify({"erro": f"O texto excede o limite de {max_chars} caracteres"}), 413
 
         try:
-            resultado, acoes_executadas = processar_atendimento(
+            resultado, texto_sanitizado, acoes_executadas = processar_atendimento(
                 ra=ra,
                 texto_usuario=user_input,
                 ollama_url=app.config["OLLAMA_URL"],
@@ -299,6 +311,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 HTML_RESULTADO,
                 ra=ra,
                 user_input=user_input,
+                texto_sanitizado=texto_sanitizado,
                 resposta=resultado,
                 acoes_executadas=acoes_executadas,
             )

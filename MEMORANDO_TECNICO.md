@@ -112,6 +112,7 @@ Apresente os critérios definidos e uma tabela como:
 | 8 | Tenho uma pendência na faculdade e não sei com quem falar |  encaminha a solicitação ao setor de atendimento | Conforme esperado | OK |
 | 9 | Quero solicitar um documento | encaminha para a secretaria | Conforme esperado | OK |
 | 10 | Que data começam as férias em 2026? | encaminha para a secretaria | Conforme esperado | OK |
+| 11 | Olá, meu nome é João, CPF 123.456.789-00 e RA 202612345. Solicito revisão da minha nota na prova de Cálculo, meu e-mail é joao.aluno@email.com. | encaminha a solicitação ao setor pedagógico com dados sanitizados (CPF, email e RA) | Conforme esperado | OK |
 
 ## 6. Riscos e mitigações
 Apresente os principais riscos éticos, legais e operacionais.
