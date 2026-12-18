@@ -1,7 +1,6 @@
 # P1 — Atendimento Educacional com LLM
 
 ## Resumo do Caso
-
 Uma instituição de ensino digital recebe milhares de mensagens mensais de estudantes que tratam de temas como:
 - matrícula;
 - documentos;
@@ -33,21 +32,23 @@ As mensagens podem conter:
 A direção da instituição solicitou uma análise técnica antes de autorizar qualquer desenvolvimento. A pergunta motriz é: esse problema deveria realmente ser resolvido com inteligência artificial?
 
 ## Objetivo do Projeto
+O objetivo do projeto é realizar uma análise do tratamento das mensagens dos alunos de  instituição de ensino digital. E a partir dessa analise, recomendar ou não a utilização de IA no processo de triagem, encaminhamento e resposta de solicitações de atendimento ao aluno.
 
 
 ## Estrutura dos Arquivos
+- app.py: implementa a interface Flask, a triagem das mensagens e as ferramentas de consulta e encaminhamento.
+- mascarador_lgpd.py: mascara CPF, e-mail, telefone e matrícula antes do envio ao modelo.
+- test_app.py: contém os testes unitários e de integração com o Flask.
+- MEMORANDO_TECNICO.md: apresenta os riscos, limitações e recomendação técnica.
+- Dockerfile: empacota e inicia a aplicação com Gunicorn.
+- requirements.txt: lista as dependências necessárias em produção.
 
 
 ## Ferramentas Utilizadas
-
 Aplicação web desenvolvida em Python e Flask para enviar textos a um servidor interno do Ollama e exibir o resumo gerado pelo modelo `qwen3.5:9b-q4_K_M`. Nesse projeto P1 foi utlizado o recurso de Tool Calling (chamada de ferramentas).
 
 
-## Instruções para reproduzir os Testes
-
-
 ## Link para o Memorando
-
 [Ver Memorando Técnico](./MEMORANDO_TECNICO.md)
 
 ## Link para o Vídeo
@@ -56,7 +57,8 @@ Aplicação web desenvolvida em Python e Flask para enviar textos a um servidor 
 ## Identificação do Autor
 Fabio Luiz Paranhos Borelli
 
-## Implantação e Execução no Devel LLM Portal
+## Instruções para reproduzir os Testes
+### Implantação e Execução no Devel LLM Portal
 
 ### 1. Clonar o repositório
 
