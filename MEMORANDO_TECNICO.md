@@ -116,10 +116,10 @@ Apresente os critérios definidos e uma tabela como:
 
 ## 6. Riscos e mitigações
 
-a. Respostas Automáticas da LLM. Risco alto de "alucinação" (inventar datas, valores ou regras) gerando passivo jurídico e desinformação. Uso da varável "temperature" com valor baixo (0.1) reduz criatividade/alucinação. As mensagens dos setores Financeiro, Pedagógico e Suporte (TI) serão encaminhadas para avaliação humana.
-b. Privacidade e Vazamento de Dados: As mensagens contêm dados pessoais, financeiros e acadêmicos protegidos pela LGPD (Lei Geral de Proteção de Dados). Enviar esses dados para APIs públicas de LLMs anonimização prévia viola a lei. Os dados serão sanitizados antes do envio para LLM.
-c. Responsabilidade Civil: Se uma resposta automática informar um prazo errado de matrícula ou isenção de taxa, a instituição é legalmente vinculada à informação prestada pelo seu sistema. Todos as mensagens devem ser monitoradas e acompanhadas para minimizar erros.
-d. Fraude ou consulta de dados de terceiros. O serviço de atendimento deverá enviar mensagens à LLM somente com o usuário logado, usando o RA do aluno logado. Para evitar possíveis consulta à dados de terceiros. O acesso ao banco de dados deve ser apenas de leitura para evitar modificações de notas.
+- Respostas Automáticas da LLM. Risco alto de "alucinação" (inventar datas, valores ou regras) gerando passivo jurídico e desinformação. Uso da varável "temperature" com valor baixo (0.1) reduz criatividade/alucinação. As mensagens dos setores Financeiro, Pedagógico e Suporte (TI) serão encaminhadas para avaliação humana.
+- Privacidade e Vazamento de Dados: As mensagens contêm dados pessoais, financeiros e acadêmicos protegidos pela LGPD (Lei Geral de Proteção de Dados). Enviar esses dados para APIs públicas de LLMs anonimização prévia viola a lei. Os dados serão sanitizados antes do envio para LLM.
+- Responsabilidade Civil: Se uma resposta automática informar um prazo errado de matrícula ou isenção de taxa, a instituição é legalmente vinculada à informação prestada pelo seu sistema. Todos as mensagens devem ser monitoradas e acompanhadas para minimizar erros.
+- Fraude ou consulta de dados de terceiros. O serviço de atendimento deverá enviar mensagens à LLM somente com o usuário logado, usando o RA do aluno logado. Para evitar possíveis consulta à dados de terceiros. O acesso ao banco de dados deve ser apenas de leitura para evitar modificações de notas.
 
 
 ## 7. Recomendação por funcionalidade
