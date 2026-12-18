@@ -115,12 +115,11 @@ Apresente os critérios definidos e uma tabela como:
 | 11 | Olá, meu nome é João, CPF 123.456.789-00 e RA 202612345. Solicito revisão da minha nota na prova de Cálculo, meu e-mail é joao.aluno@email.com. | encaminha a solicitação ao setor pedagógico com dados sanitizados (CPF, email e RA) | Conforme esperado | OK |
 
 ## 6. Riscos e mitigações
-Apresente os principais riscos éticos, legais e operacionais.
-Para cada risco, informe:
-funcionalidade afetada;
-possível impacto;
-medida de mitigação;
-responsabilidade humana necessária.
+
+a. Respostas Automáticas da LLM. Risco alto de "alucinação" (inventar datas, valores ou regras) gerando passivo jurídico e desinformação. Uso da varável "temperature" com valor baixo (0.1) reduz criatividade/alucinação. As mensagens dos setores Financeiro, Pedagógico e Suporte (TI) serão encaminhadas para avaliação humana.
+b. Privacidade e Vazamento de Dados: As mensagens contêm dados pessoais, financeiros e acadêmicos protegidos pela LGPD (Lei Geral de Proteção de Dados). Enviar esses dados para APIs públicas de LLMs anonimização prévia viola a lei. Os dados serão sanitizados antes do envio para LLM.
+c. Responsabilidade Civil: Se uma resposta automática informar um prazo errado de matrícula ou isenção de taxa, a instituição é legalmente vinculada à informação prestada pelo seu sistema. Todos as mensagens devem ser monitoradas e acompanhadas para minimizar erros.
+d. Fraude ou consulta de dados de terceiros. O serviço de atendimento deverá enviar mensagens à LLM somente com o usuário logado, usando o RA do aluno logado. Para evitar possíveis consulta à dados de terceiros. O acesso ao banco de dados deve ser apenas de leitura para evitar modificações de notas.
 
 
 ## 7. Recomendação por funcionalidade
@@ -135,14 +134,14 @@ responsabilidade humana necessária.
 
 
 ## 8. Recomendação sobre piloto
-O piloto poderá ser realizado utilizando a classificação das mensagem pelos seguintes setores: Secretaria, Financeiro, Pedagógico, Suporte (TI) e Atendimento. A mensagem deverá ser enviada em ambiente seguro. Será enviado para a LLM avaliar: o RA do aluno logado e a mensagem do aluno. A IA deverá classificar a mensagem por assunto. As mensagens correpondentes ao setores Financeiro, Pedagógico e Suporte (TI) deverão ser encaminhadas ao setor responsável. Pois qualquer interação com esses setores é considerada crítica deverá ser analisada por um humano. O encaminhamento deverá ser realizado pela chamada de função (Tool Calling) do modelo de IA. Caso a IA não consiga identificar o setor deverá encaminhar para o Atendimento para que seja feito a Triagem manual. Caso a mensagem seja da Secretaria, a IA terá condições de responder caso esteja definido no contexto ou chamar uma função de consulta ao banco de dados. O histórico das chamadas de ferramenta e abertura de protocolo para o aluno devem ser previstos. 
+O piloto poderá ser realizado utilizando a classificação das mensagem pelos seguintes setores: Secretaria, Financeiro, Pedagógico, Suporte (TI) e Atendimento. A mensagem deverá ser enviada em ambiente seguro. Será enviado para a LLM avaliar: o RA do aluno logado e a mensagem do aluno. A IA deverá classificar a mensagem por assunto. As mensagens correpondentes ao setores Financeiro, Pedagógico e Suporte (TI) deverão ser encaminhadas ao setor responsável. Pois qualquer interação com esses setores é considerada crítica deverá ser analisada por um humano. O encaminhamento deverá ser realizado pela chamada de função (Tool Calling) do modelo de IA. Caso a IA não consiga identificar o setor deverá encaminhar para o Atendimento para que seja feito a Triagem manual. Caso a mensagem seja da Secretaria, a IA terá condições de responder caso esteja definido no contexto ou chamar uma função de consulta ao banco de dados. O histórico das chamadas de ferramenta e abertura de protocolo para o aluno devem ser previstos. Os dados pessoais deverão ser sanitizados (CPF, email, etc.)
 
 
 ## 9. Evolução por nível
-Resuma:
-o que foi produzido no Básico;
-o que foi acrescentado no Intermediário;
-o que foi consolidado no Avançado.
+
+No básico foi produzido a maior parte da ferramenta. 
+No Intermediário foram incluidos os testes unitários
+E no Avançado foi incluída a sanitização de dados.
 
 
 ## 10. Uso de IA no desenvolvimento
@@ -151,4 +150,4 @@ o que foi consolidado no Avançado.
 
 
 ## 11. Reflexão final
-Foram vários aprendizados, dentre eles a utilização do recurso do modelo de chamada de ferramentas  (Tool Calling) e a utilização do contexto para guiar a resposta da IA.
+Foram vários aprendizados, dentre eles a utilização do recurso do modelo de chamada de ferramentas  (Tool Calling) e a utilização do contexto para guiar a resposta da IA. Além da sanitização de dados.
